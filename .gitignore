@@ -1,0 +1,5 @@
+*.secret
+*.nshpkg
+*.cert
+.nsh/
+node_modules/

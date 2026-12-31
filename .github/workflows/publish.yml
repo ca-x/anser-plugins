@@ -1,0 +1,27 @@
+name: Publish verified NSH extensions
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 */4 * * *'
+
+concurrency:
+  group: publish-extensions
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    if: github.repository == 'ca-x/anser-plugins' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8
+        with:
+          fetch-depth: 0
+      - name: Read signed data only, never run code from the distribution branch
+        run: git fetch --no-tags --depth=1 https://github.com/ca-x/anser.git refs/heads/nsh-updates
+      - name: Validate the eight feeds and publish atomically
+        run: node .github/scripts/publish.mjs
