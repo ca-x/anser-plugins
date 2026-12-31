@@ -1,6 +1,6 @@
 # Anser Plugins · 雁字客户端官方扩展
 
-这里是 [Anser](https://github.com/ca-x/anser) 的 NSH 客户端扩展源码仓库。原生客户端从 v0.22.0 开始支持安装：**偏好设置 → 关于 → 官方扩展**。先安装一次完整客户端，选中需要的扩展，再安装、检查更新或卸载。
+这里是 [Anser](https://github.com/ca-x/anser) 的 NSH 客户端扩展源码仓库。原生客户端从 v0.22.1 开始支持安装：**偏好设置 → 关于 → 官方扩展**。先安装一次完整客户端，选中需要的扩展，再安装、检查更新或卸载。
 
 | 扩展 | 用途 |
 | --- | --- |
@@ -13,7 +13,7 @@
 | [questions](addons/questions) | AI 问题表单 |
 | [player](addons/player) | 语音播放控件 |
 
-除了可选的统计，其他功能未安装扩展时仍有内置实现。本机 USB 灯始终内置。这里不分发 Rust 动态库，也不管理 [服务端 Rust 渠道](https://github.com/ca-x/anser/tree/main/anser-plugins)。
+这里是这八个扩展的唯一源码仓库，主仓库不保留源码副本或内置实现。完整客户端预装七个独立签名包，统计按需安装。卸载即停用；受防降级策略限制，重新安装可能需要更高的 build。本机 USB 灯始终内置。这里不分发 Rust 动态库，也不管理 [服务端 Rust 渠道](https://github.com/ca-x/anser/tree/main/anser-plugins)。
 
 ## 开发与测试
 
@@ -22,12 +22,16 @@
 在同级目录检出两个仓库，先在本仓库提交要验证的代码。到 `anser` 工作区执行：
 
 ```sh
-python3 .github/scripts/nsh_plugins.py ../anser-plugins --sync
-nsh check clients/nsh
-nsh test clients/nsh
+python3 .github/scripts/nsh_plugins.py ../anser-plugins --pin
+# 在一次性工作区测试，避免把临时文件留在开发目录中
+work=$(mktemp -d)
+git checkout-index -a --prefix="$work/"
+cp clients/nsh/addons/plugins.lock "$work/clients/nsh/addons/"
+repo=$(realpath ../anser-plugins)
+(cd "$work" && python3 .github/scripts/nsh_plugins.py "$repo" --materialize && nsh check clients/nsh && nsh test clients/nsh)
 ```
 
-审查 `clients/nsh/addons/` 的快照差异并提交到主仓库。该快照保证克隆宿主后可以离线构建回退控件。签发前 CI 逐个比对锁定提交中的 Git 文件，拒绝隐式跟随分支或只修改宿主副本。
+在本仓库审查源码与 `tests/` 集成用例，主仓库只提交 `clients/nsh/addons/plugins.lock`。CI 只在临时工作区提取锁定提交，校验文件及版本，运行集成测试并签发独立扩展。打包各平台的工作区不含这些源码。
 
 ## 签发与分发
 
