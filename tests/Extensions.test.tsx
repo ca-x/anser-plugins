@@ -4,7 +4,7 @@ import { baseNetwork, channel, chinesePreferences, endpoints, inboxItem, login, 
 import activate from "./addons/statistics/Statistics";
 
 import blink1 from "./addons/blink1/Blink1";
-import lazycat from "./addons/lazycat/Lazycat";
+import activateLazycat from "./addons/lazycat/Lazycat";
 import palette from "./addons/palette/Palette";
 import reader from "./addons/reader/Reader";
 import draft from "./addons/draft/Draft";
@@ -45,7 +45,7 @@ test("OTA statistics registers once, only sees flags and unregisters cleanly", (
 
 test("OTA all official extension entries register independently and release only their own slot", () => {
   const registry = createRegistry();
-  const entries = { statistics: activate, blink1, lazycat, palette, reader, draft, questions, player };
+  const entries = { statistics: activate, blink1, lazycat: activateLazycat, palette, reader, draft, questions, player };
   expect(Object.keys(entries).sort()).toEqual([...catalog].sort());
   const disposers = catalog.map(key => entries[key](registry.api));
   expect(catalog.every(key => !!registry.get(key))).toBe(true);
