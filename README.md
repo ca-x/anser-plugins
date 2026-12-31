@@ -19,19 +19,26 @@
 
 `addons/<名称>/` 是独立版本单元，含 `nsh.json` 和 TS/TSX 入口。入口默认导出 `activate(api)`，注册宿主 API 1.0 的一个槽位并返回清理函数。扩展不是隔离沙箱，禁止传递会话凭据或通用 API 对象。类型引用相对于[宿主集成路径](https://github.com/ca-x/anser/tree/main/clients/nsh/addons)解析；不会把宿主 Rust 或 TS 实现打入扩展。修改扩展时只提高该项的三段式版本和整数 `build`。
 
-在同级目录检出两个仓库，先在本仓库提交要验证的代码。到 `anser` 工作区执行：
+在同级目录检出两个仓库，先在本仓库 `main` 提交要验证的代码。到 `anser` 工作区执行：
 
 ```sh
-python3 .github/scripts/nsh_plugins.py ../anser-plugins --pin
-# 在一次性工作区测试，避免把临时文件留在开发目录中
-work=$(mktemp -d)
-git checkout-index -a --prefix="$work/"
-cp clients/nsh/addons/plugins.lock "$work/clients/nsh/addons/"
 repo=$(realpath ../anser-plugins)
-(cd "$work" && nsh test clients/nsh && python3 .github/scripts/nsh_plugins.py "$repo" --materialize && nsh check clients/nsh && nsh test clients/nsh/Extensions.test.tsx)
+source=$(git -C "$repo" rev-parse refs/heads/main)
+work=$(mktemp -d)
+git worktree add --detach "$work" HEAD
+(
+  set -e
+  cd "$work"
+  nsh test clients/nsh
+  python3 .github/scripts/nsh_plugins.py "$repo" --source "$source" --materialize
+  nsh check clients/nsh
+  nsh test clients/nsh/Extensions.test.tsx
+  python3 .github/scripts/nsh_delivery.py plan --mode check --source "$source"
+)
+git worktree remove --force "$work"
 ```
 
-在本仓库审查源码与 `tests/` 集成用例，主仓库只提交 `clients/nsh/addons/plugins.lock`。CI 只在临时工作区提取锁定提交，校验文件及版本，运行集成测试并签发独立扩展。打包各平台的工作区不含这些源码。
+在本仓库审查源码与 `tests/` 集成用例再合入 `main`，**无需再到主仓库提交 `plugins.lock`**。主仓库新运行自动选取本仓库 `main` 最新提交，重试沿用同一 SHA。可在 [NSH client](https://github.com/ca-x/anser/actions/workflows/client.yml) 勾选 `plugins_only` 预检。校验和集成测试通过后，正式发布任务在独立环境从该提交签发扩展。平台打包只接收已签名的包，不含扩展源码。推送 `main` 本身不会直接更新已安装的客户端。
 
 ## 签发与分发
 
