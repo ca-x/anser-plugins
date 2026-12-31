@@ -1,6 +1,6 @@
 # Anser Plugins · 雁字客户端官方扩展
 
-这里是 [Anser](https://github.com/ca-x/anser) 的 NSH 客户端扩展源码仓库。原生客户端从 v0.22.1 开始支持安装：**偏好设置 → 关于 → 官方扩展**。先安装一次完整客户端，选中需要的扩展，再安装、检查更新或卸载。
+这里是 [Anser](https://github.com/ca-x/anser) 的 NSH 客户端扩展源码仓库。原生客户端从 v0.22.2 开始支持安装：**偏好设置 → 关于 → 官方扩展**。先安装一次完整客户端，选中需要的扩展，再安装、检查更新或卸载。
 
 | 扩展 | 用途 |
 | --- | --- |
@@ -28,7 +28,7 @@ work=$(mktemp -d)
 git checkout-index -a --prefix="$work/"
 cp clients/nsh/addons/plugins.lock "$work/clients/nsh/addons/"
 repo=$(realpath ../anser-plugins)
-(cd "$work" && python3 .github/scripts/nsh_plugins.py "$repo" --materialize && nsh check clients/nsh && nsh test clients/nsh)
+(cd "$work" && nsh test clients/nsh && python3 .github/scripts/nsh_plugins.py "$repo" --materialize && nsh check clients/nsh && nsh test clients/nsh/Extensions.test.tsx)
 ```
 
 在本仓库审查源码与 `tests/` 集成用例，主仓库只提交 `clients/nsh/addons/plugins.lock`。CI 只在临时工作区提取锁定提交，校验文件及版本，运行集成测试并签发独立扩展。打包各平台的工作区不含这些源码。
